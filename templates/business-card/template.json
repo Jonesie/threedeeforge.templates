@@ -9,19 +9,34 @@
     "gift"
   ],
   "author": "Jonesie",
-  "mesh": "mesh.glb",
+  "parts": [
+    {
+      "id": "card",
+      "label": "Card",
+      "colour": 0,
+      "mesh": "card.glb"
+    },
+    {
+      "id": "border",
+      "label": "Border",
+      "colour": 1,
+      "optional": true,
+      "mesh": "border.glb"
+    }
+  ],
   "colours": [
     "#f4f4f0",
     "#1a1a1a"
   ],
-  "notes": "A thin, plain business card: a name and contact details raised on the left and a logo or picture on the right.",
-  "printInstructions": "Print flat as placed, face up, no supports.\n\n**Colours**\n- One plain card with the name, contact details and logo raised 0.4 mm on top. Pause at the layer where the text starts and swap filament for a two-colour card, or print it in one colour.\n\n**Text**\n- Keep the contact details to four short lines; the more you add, the smaller the text gets, and anything under about 2 mm tall will not print cleanly.\n\n**Logo**\n- Pick a bold line drawing or silhouette and use the *solid* style; fine detail under 0.5 mm will not print.",
+  "notes": "A thin, plain business card with an optional 1 mm border: a name and contact details raised on the left and a logo or picture on the right.",
+  "printInstructions": "Print flat as placed, face up, no supports.\n\n**Colours**\n- Two parts: the card and an optional 1 mm border rim (untick Border to leave it off). The border is raised 0.4 mm like the text, so one filament does both. Pause at the layer where the raised detail starts and swap filament for a two-colour card, or print it in one colour.\n\n**Text**\n- Keep the contact details to four short lines; the more you add, the smaller the text gets, and anything under about 2 mm tall will not print cleanly.\n\n**Logo**\n- Pick a bold line drawing or silhouette and use the *solid* style; fine detail under 0.5 mm will not print.",
   "published": false,
   "zones": [
     {
       "id": "name",
       "label": "Name",
       "align": "left",
+      "part": "card",
       "colour": 1,
       "origin": [
         -16,
@@ -51,6 +66,7 @@
       "label": "Contact details",
       "kind": "richtext",
       "align": "left",
+      "part": "card",
       "colour": 1,
       "origin": [
         -16,
@@ -79,6 +95,7 @@
       "id": "logo",
       "label": "Logo",
       "kind": "image",
+      "part": "card",
       "colour": 1,
       "origin": [
         27,
@@ -95,8 +112,8 @@
         1,
         0
       ],
-      "width": 28,
-      "height": 28,
+      "width": 26,
+      "height": 26,
       "mode": "emboss",
       "depth": 0.4,
       "maxLines": 1,
