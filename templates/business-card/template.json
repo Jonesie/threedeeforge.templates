@@ -29,7 +29,7 @@
     "#1a1a1a"
   ],
   "notes": "A thin, plain business card with an optional 1 mm border: a name and contact details raised on the left and a logo or picture on the right.",
-  "printInstructions": "Print flat as placed, face up, no supports.\n\n**Colours**\n- Two parts: the card and an optional 1 mm border rim (untick Border to leave it off). The border is raised 0.4 mm like the text, so one filament does both. Pause at the layer where the raised detail starts and swap filament for a two-colour card, or print it in one colour.\n\n**Text**\n- Keep the contact details to four short lines; the more you add, the smaller the text gets, and anything under about 2 mm tall will not print cleanly.\n\n**Logo**\n- Pick a bold line drawing or silhouette and use the *solid* style; fine detail under 0.5 mm will not print.",
+  "printInstructions": "Print flat as placed, face up, no supports.\n\n**Colours**\n- Two parts: the card and an optional 1 mm border rim (untick Border to leave it off). The border is raised 0.4 mm like the text, so one filament does both. Pause at the layer where the raised detail starts and swap filament for a two-colour card, or print it in one colour.\n\n**Text**\n- Keep the contact details to three or four short lines: the text is sized to fill the box, so fewer words print larger and clearer. Anything under about 2.5 mm tall will not print cleanly.\n\n**Logo**\n- Pick a bold line drawing or silhouette and use the *solid* style; fine detail under 0.5 mm will not print.",
   "published": false,
   "zones": [
     {
@@ -69,8 +69,8 @@
       "part": "card",
       "colour": 1,
       "origin": [
-        -16,
-        -5,
+        -13,
+        -8,
         1.2
       ],
       "normal": [
@@ -83,12 +83,12 @@
         1,
         0
       ],
-      "width": 46,
-      "height": 26,
+      "width": 52,
+      "height": 28,
       "mode": "emboss",
       "depth": 0.4,
       "maxLines": 4,
-      "font": "OpenSans",
+      "font": "Fredoka",
       "default": "Director\n+64 21 123 4567\npeter@example.com\nthreedeeforge.com"
     },
     {
@@ -98,7 +98,7 @@
       "part": "card",
       "colour": 1,
       "origin": [
-        27,
+        28,
         0,
         1.2
       ],
@@ -112,8 +112,8 @@
         1,
         0
       ],
-      "width": 26,
-      "height": 26,
+      "width": 24,
+      "height": 24,
       "mode": "emboss",
       "depth": 0.4,
       "maxLines": 1,
