@@ -1248,7 +1248,6 @@ const templates: Tpl[] = [
       const button = Manifold.cube([14, 6, 2]).translate(-3, -3, 0).subtract(Manifold.cylinder(4, 1.75, 1.75, 24).translate(0, 0, -1)).translate(rx, 32, 0)
       return { corner, cornerRound, runner, button }
     },
-    published: false,
     zones: [
       { id: 'pattern', label: 'Adornment (repeats along the runner)', kind: 'symbol', part: 'runner', colour: 1, origin: [-26, 2, 8], normal: [0, 0, 1], up: [0, 1, 0],
         width: 12, height: 12, mode: 'emboss', depth: 2, maxLines: 1, default: '',
