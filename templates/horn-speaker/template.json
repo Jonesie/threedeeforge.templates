@@ -1,0 +1,63 @@
+{
+  "id": "horn-speaker",
+  "name": "Horn Speaker (No Electricity)",
+  "units": "mm",
+  "tags": [
+    "desk",
+    "phone",
+    "speaker",
+    "acoustic",
+    "gift"
+  ],
+  "author": "Jonesie",
+  "parts": [
+    {
+      "id": "horn",
+      "label": "Horn tray",
+      "colour": 0,
+      "mesh": "horn.glb"
+    },
+    {
+      "id": "lid",
+      "label": "Lid with phone dock",
+      "colour": 0,
+      "mesh": "lid.glb"
+    }
+  ],
+  "colours": [
+    "#b5835a",
+    "#2c1a0e"
+  ],
+  "notes": "A passive phone speaker with no electronics, like the wooden elephant-trunk ones: the phone stands in a slot on top, its speaker over a sound hole, and the sound runs down a curved horn that flares to an open mouth, which makes it louder and more directional. A name is engraved on the side of the throat.",
+  "printInstructions": "Two flat prints, no supports. The tray needs a bed of about 230 × 220 mm; a longer or shorter horn changes the sound, so print it as it comes.\n\n**Printing**\n- The tray prints open side up, with its floor on the bed. Use 3 or more perimeters so the walls are stiff and airtight; a rattling wall dulls the sound.\n- The lid prints flat with the phone dock standing up from it. The slot is open at the top, and the small sound hole bridges without supports.\n\n**Assembly**\n- Glue the lid onto the tray all the way round with a bead of glue or silicone so the horn is airtight. Leave the wide mouth at the far end open.\n- Stand your phone in the slot with its speaker (usually the bottom edge, on the right) over the sound hole. Turn the music up and stand the mouth towards the room. Phones with the speaker on the back or side work less well.",
+  "published": false,
+  "zones": [
+    {
+      "id": "name",
+      "label": "Name on the throat",
+      "part": "horn",
+      "colour": 1,
+      "origin": [
+        -42,
+        -11,
+        17
+      ],
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "width": 70,
+      "height": 14,
+      "mode": "engrave",
+      "depth": 1,
+      "maxLines": 1,
+      "default": "Mammoth"
+    }
+  ]
+}
