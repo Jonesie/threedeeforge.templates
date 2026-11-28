@@ -116,7 +116,7 @@ function hornSpeakerBuild(variant: HsVariant) {
     const sb = standing.boundingBox()
     bell = standing.translate(db.max[0] + 15 - sb.min[0], 0, 0)
   }
-  return { horn: tray, lid, dock, bell, wallY: -(w0 / 2 + wall), wallH: floor + H }
+  return { horn: tray, lid, dock, bell, dockFront: { x: (db.min[0] + db.max[0]) / 2, y: db.min[1], z: dockH / 2 } }
 }
 
 export const templates: Tpl[] = [
@@ -125,7 +125,7 @@ export const templates: Tpl[] = [
     name: 'Mega Blaster 1',
     tags: ['desk', 'phone', 'speaker', 'acoustic', 'gift'],
     published: false,
-    notes: 'A passive phone speaker with no electronics, like the wooden elephant-trunk ones: the phone stands in a slot on top, its speaker over a sound hole, and the sound runs down a curved horn that flares to an open mouth, which makes it louder and more directional. A name is engraved on the side of the throat.',
+    notes: 'A passive phone speaker with no electronics, like the wooden elephant-trunk ones: the phone stands in a slot on top, its speaker over a sound hole, and the sound runs down a curved horn that flares to an open mouth, which makes it louder and more directional. A name is raised on the front of the phone dock.',
     printInstructions: 'Three prints, no supports. The tray needs a bed of about 230 × 220 mm; a longer or shorter horn changes the sound, so print it as it comes.\n\n**Printing**\n- The tray prints open side up, with its floor on the bed. Use 3 or more perimeters so the walls are stiff and airtight; a rattling wall dulls the sound.\n- The lid is a flat plate with a ridge on its underside. It prints upside down, flat on the bed with the ridge pointing up, so the top face takes the bed finish.\n- The phone dock prints standing as placed. The slot is open at the top, and the small sound hole bridges without supports.\n\n**Assembly**\n- Put a bead of glue or silicone along the top of the tray walls and press the lid on, ridge down. The ridge drops inside the channel and holds the lid in place while the glue sets, and the joint is airtight. Leave the wide mouth at the far end open.\n- Glue the dock onto the lid over the sound hole, with the slot centred on the hole.\n- Stand your phone in the slot with its speaker (usually the bottom edge, on the right) over the sound hole. Turn the music up and stand the mouth towards the room. Phones with the speaker on the back or side work less well.',
     colours: ['#b5835a', '#2c1a0e'],
     parts: [
@@ -140,8 +140,8 @@ export const templates: Tpl[] = [
     zones: (() => {
       const P = hornSpeakerParts()
       return [
-        { id: 'name', label: 'Name on the throat', part: 'horn', colour: 1, origin: [-42, P.wallY, 17], normal: [0, -1, 0], up: [0, 0, 1],
-          width: 70, height: 14, mode: 'engrave', depth: 1, maxLines: 1, default: 'Mega Blaster 1' },
+        { id: 'name', label: 'Name on the dock', part: 'dock', colour: 1, origin: [P.dockFront.x, P.dockFront.y, P.dockFront.z], normal: [0, -1, 0], up: [0, 0, 1],
+          width: 70, height: 14, mode: 'emboss', depth: 1, maxLines: 1, default: 'Mega Blaster 1' },
       ] as Zone[]
     })(),
   },
@@ -150,7 +150,7 @@ export const templates: Tpl[] = [
     name: 'Mega Blaster 2',
     tags: ['desk', 'phone', 'speaker', 'acoustic', 'gift', 'wood'],
     published: false,
-    notes: 'Mega Blaster 1 with a wood-grain finish and a proper bell: a passive phone speaker with no electronics, where the phone stands in a slot over a sound hole and the sound runs down a curved horn into a bell that flares wider and taller to an open mouth. Shallow grain grooves follow the horn along the top, and run round the sides. A name is engraved on the side of the throat.',
+    notes: 'Mega Blaster 1 with a wood-grain finish and a proper bell: a passive phone speaker with no electronics, where the phone stands in a slot over a sound hole and the sound runs down a curved horn into a bell that flares wider and taller to an open mouth. Shallow grain grooves follow the horn along the top, and run round the sides. A name is raised on the front of the phone dock.',
     printInstructions: 'Four prints, no supports. The tray needs a bed of about 230 × 220 mm; the bell stands on its mouth and is about 80 mm tall.\n\n**Printing**\n- The tray prints open side up, with its floor on the bed. Use 3 or more perimeters so the walls are stiff and airtight; a rattling wall dulls the sound.\n- The lid is a flat plate with a ridge on its underside. It prints upside down, flat on the bed with the ridge pointing up, so the grained top face takes the bed finish; use a smooth sheet for a glossy grain.\n- The phone dock prints standing as placed. The slot is open at the top, and the small sound hole bridges without supports.\n- The bell stands on its wide mouth, with the small end up. Its walls lean in by about 20°, so it needs no supports.\n- The grain is 0.3 mm deep and about 0.5 mm wide. Use a 0.4 mm nozzle and 0.12 to 0.2 mm layers to keep it crisp, or a slightly darker or glossy filament so it shows. Silk wood-effect filament looks best.\n\n**Assembly**\n- Put a bead of glue or silicone along the top of the tray walls and press the lid on, ridge down. The ridge drops inside the channel and holds the lid in place while the glue sets, and the joint is airtight.\n- Glue the dock onto the lid over the sound hole, with the slot centred on the hole.\n- Glue the bell onto the end of the tray and lid, small end to the horn, with the floor and sides lined up flush. Leave the wide mouth open.\n- Stand your phone in the slot with its speaker (usually the bottom edge, on the right) over the sound hole, and turn the mouth towards the room. Phones with the speaker on the back or side work less well.',
     colours: ['#b5835a', '#2c1a0e'],
     parts: [
@@ -166,8 +166,8 @@ export const templates: Tpl[] = [
     zones: (() => {
       const P = hornSpeakerParts('grain')
       return [
-        { id: 'name', label: 'Name on the throat', part: 'horn', colour: 1, origin: [-42, P.wallY, 17], normal: [0, -1, 0], up: [0, 0, 1],
-          width: 70, height: 14, mode: 'engrave', depth: 1, maxLines: 1, default: 'Mega Blaster 2' },
+        { id: 'name', label: 'Name on the dock', part: 'dock', colour: 1, origin: [P.dockFront.x, P.dockFront.y, P.dockFront.z], normal: [0, -1, 0], up: [0, 0, 1],
+          width: 70, height: 14, mode: 'emboss', depth: 1, maxLines: 1, default: 'Mega Blaster 2' },
       ] as Zone[]
     })(),
   },
