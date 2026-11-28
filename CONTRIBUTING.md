@@ -71,7 +71,10 @@ that), so a draft is safe to push and iterate on in a PR.
 
   // OR multi-part templates (parts must not overlap):
   "parts": [
-    { "id": "body", "label": "Body", "mesh": "body.glb", "colour": 0 }
+    { "id": "body", "label": "Body", "mesh": "body.glb", "colour": 0 },
+    { "id": "rim", "label": "Rim", "mesh": "rim.glb", "colour": 1,
+      "optional": true,           // optional: the user gets a checkbox, named by `label`, to switch this part on or off
+      "enabled": false }          // optional: with `optional`, start switched off (default: on)
   ],
 
   "zones": [
@@ -106,6 +109,20 @@ that), so a draft is safe to push and iterate on in a PR.
 PR. It's how threedeeforge attributes the model to you and, until it's verified,
 scopes the unverified preview to your account only (see
 [Review & publishing](README.md#review--publishing)).
+
+**Optional parts.** Mark a part `"optional": true` (a rim, a border, a stand)
+and the editor shows a checkbox for it, named by the part's `label`, so the user
+can switch it on or off. It starts on unless you also set `"enabled": false`.
+A switched-off part is left out of the 3D view, the STL/3MF and the print
+guide's list of parts, and the zones whose `part` is that part go with it. The choice is
+kept in share links (links made before the option existed open with your
+defaults) and the render API accepts it as
+`parts: { "<id>": { "enabled": false } }`. Parts that aren't `optional` are
+always built, and at least one part always stays on. Optional parts still can't
+overlap other parts, and each combination of parts on and off should print
+as a sound model, so check it with the part off as well as on. Your
+`printInstructions` text is shown as written, so word it to make sense with
+the part on or off (for example "if you kept the rim, ...").
 
 **Zone kinds.** `text` is one short line (or up to `maxLines` lines, split
 only where the user presses Enter), centred, edited inline. `richtext` is for
