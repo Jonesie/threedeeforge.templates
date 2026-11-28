@@ -10,9 +10,11 @@ in the README.
 
 Pick whichever fits what you're making:
 
-1. **Procedural (Manifold/TypeScript)** — add an entry to the `templates`
-   array in [`scripts/gen-templates.mts`](scripts/gen-templates.mts), then
-   run:
+1. **Procedural (Manifold/TypeScript)** — add a file
+   `scripts/templates/<name>.mts` that exports `templates: Tpl[]` (copy a
+   small one such as [`coaster.mts`](scripts/templates/coaster.mts); shared
+   helpers and types are in [`scripts/lib/`](scripts/lib)). Templates that
+   share code can live together in one file. Then run:
 
    ```bash
    npm install
@@ -20,7 +22,8 @@ Pick whichever fits what you're making:
    ```
 
    This (re)writes `templates/<id>/{template.json,mesh(es).glb}` for every
-   procedural template, including yours. It fails loudly if a solid comes
+   procedural template, including yours. To rebuild only some, name their
+   ids: `npm run gen -- <id> [<id>…]` (other templates are left untouched). It fails loudly if a solid comes
    out with an error status, or if `build()` doesn't return a solid for
    every part you declared — treat that failure as a hard gate, not a
    warning.
@@ -161,8 +164,8 @@ whether supports are needed if the zone sits on a vertical face.
 
 `normal` and `up` must be unit vectors and mutually perpendicular; `up`
 is what "upright" text on that zone means. Look at a few existing
-`templates/*/template.json` files (or the `Zone` type at the top of
-`scripts/gen-templates.mts`) for real examples if anything above is
+`templates/*/template.json` files (or the `Zone` type in
+`scripts/lib/types.mts`) for real examples if anything above is
 unclear.
 
 ## Checking your work before opening a PR

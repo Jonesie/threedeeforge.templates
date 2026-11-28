@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "gen": "tsx scripts/gen-templates.mts",
+    "gen": "tsx scripts/gen.mts",
     "stl-check": "tsx scripts/stl-check.mts",
     "check-schema": "tsx scripts/check-schema.mts",
     "verify": "tsx scripts/verify.mts"

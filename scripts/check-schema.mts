@@ -54,7 +54,7 @@ function check(id: string): string[] {
     if (!isStr(f) || !existsSync(`${dir}/${f}`)) continue
     try {
       const a = readGlbAsset(`${dir}/${f}`)
-      if (!isStr(a.copyright) || !isStr(a.extras?.license)) errs.push(`${f}: GLB asset missing copyright/extras.license (re-run gen-templates)`)
+      if (!isStr(a.copyright) || !isStr(a.extras?.license)) errs.push(`${f}: GLB asset missing copyright/extras.license (re-run npm run gen)`)
     } catch (e) { errs.push(`${f}: unreadable GLB: ${(e as Error).message}`) }
   }
 

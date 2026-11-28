@@ -1,0 +1,24 @@
+import { Manifold } from '../lib/manifold.mts'
+import type { Tpl } from '../lib/types.mts'
+import { roundedRect } from '../lib/geom.mts'
+
+export const templates: Tpl[] = [
+  {
+    id: 'plaque-classic',
+    name: 'Classic Plaque',
+    tags: ['plaque', 'sign'],
+    notes: 'A classic plaque with a title, a few lines of body text and an adornment.',
+    printInstructions: 'Print flat as placed, face up, no supports.\n\n**Colours**\n- The text is engraved; in a second colour it exports as a flush inlay.\n- Load the 3MF for an AMS/MMU, or print the merged STL in one colour.',
+    colours: ['#e6d9bd', '#2c3e50', '#c0392b'],
+    // 100 × 50 × 4, rounded corners, text on top (+Z).
+    build: () => Manifold.extrude(roundedRect(100, 50, 6), 4),
+    zones: [
+      { id: 'icon', label: 'Adornment', kind: 'symbol', colour: 2, origin: [-38, 0, 4], normal: [0, 0, 1], up: [0, 1, 0],
+        width: 18, height: 18, mode: 'engrave', depth: 1, maxLines: 1, default: '' },
+      { id: 'title', label: 'Title', colour: 1, origin: [10, 12, 4], normal: [0, 0, 1], up: [0, 1, 0],
+        width: 72, height: 14, mode: 'engrave', depth: 1, maxLines: 1, default: 'In Loving Memory' },
+      { id: 'body', label: 'Body', colour: 1, origin: [10, -9, 4], normal: [0, 0, 1], up: [0, 1, 0],
+        width: 72, height: 22, mode: 'engrave', depth: 0.8, maxLines: 3, default: 'Forever in our hearts' },
+    ],
+  },
+]

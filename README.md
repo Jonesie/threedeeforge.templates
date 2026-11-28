@@ -16,8 +16,9 @@ below for what happens after you open the PR.
 - `templates/` — every template's `template.json` + mesh `.glb` file(s),
   one folder per id. This is the actual source of truth; nothing here is
   built from anything else in this repo except the procedural ones (below).
-- `scripts/gen-templates.mts` — generates the procedural templates (most of
-  them) with Manifold. `npm run gen`.
+- `scripts/gen.mts`, `scripts/templates/`, `scripts/lib/` — generate the
+  procedural templates (most of them) with Manifold, one file per template
+  (or family). `npm run gen` builds all; `npm run gen -- <id>` builds one.
 - `freecad-src/` — the FreeCAD-authored templates' source `.FCStd` files
   and their generator scripts (currently just `pet-tag`).
 - `tools/freecad_export_template.py` — exports a FreeCAD document to

@@ -15,7 +15,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # gen-templates.mts throws if any solid has a non-NoError Manifold
+      # gen.mts throws if any solid has a non-NoError Manifold
       # status or a part has no solid, so a failure here is a broken mesh.
       - run: npm run gen
       - run: npm run check-schema
