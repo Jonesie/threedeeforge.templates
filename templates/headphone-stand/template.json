@@ -1,0 +1,74 @@
+{
+  "id": "headphone-stand",
+  "name": "Headphone Stand",
+  "units": "mm",
+  "tags": [
+    "desk",
+    "headphones",
+    "led",
+    "gift"
+  ],
+  "author": "Jonesie",
+  "parts": [
+    {
+      "id": "loop",
+      "label": "Loop, hollow for LED strip",
+      "colour": 1,
+      "mesh": "loop.glb"
+    },
+    {
+      "id": "base",
+      "label": "Base shell",
+      "colour": 0,
+      "mesh": "base.glb"
+    },
+    {
+      "id": "top",
+      "label": "Base top with pegs",
+      "colour": 0,
+      "mesh": "top.glb"
+    },
+    {
+      "id": "front",
+      "label": "Front plate",
+      "colour": 0,
+      "mesh": "front.glb"
+    }
+  ],
+  "colours": [
+    "#2c3e50",
+    "#f4f4f0"
+  ],
+  "notes": "A tall loop headphone stand that lights up: the loop is hollow with an open back for an LED strip, and a groove down its rounded front glows through a thin skin. It stands on a weighted, sloped box base with a text plate across the front.",
+  "printInstructions": "Four flat prints, no supports, all as placed. The plate needs a bed of about 215 × 215 mm.\n\n**Printing**\n- The loop lies on its front face, with the open channel facing up. Print it in white or natural filament so the groove glows, at 0.2 mm or 0.16 mm layers so the 0.8 mm skin over the channel is whole layers. The rounded front edges start on the bed, so the first few layers step out a little each time; keep the part cooling fan on.\n- The base shell lies on its floor, open side up, and the top plate lies with its pegs facing up.\n- The front plate lies with its text face up.\n\n**LED strip**\n- Use a strip no wider than 10 mm. Stand it on its edge in the channel and slide it in from the open back, so it can bend round the loop. The channel stops 35 mm above the foot, so run the lead out of the rear. The strip shines sideways inside the channel and the light comes out through the thin skin at the front groove.\n\n**Assembly**\n- Drop a weight into the shell through the open top or rear, such as a steel plate or a roll of coins, then glue on the top plate.\n- Glue the front plate over the whole sloped front. The pieces are cut from one solid, so the joins close up with no gaps.\n- Push the loop onto the two pegs. They are a friction fit; add a dot of glue if you want it permanent.",
+  "published": false,
+  "zones": [
+    {
+      "id": "front",
+      "label": "Front plate",
+      "part": "front",
+      "colour": 1,
+      "origin": [
+        43,
+        90.15549442140352,
+        4.000000000000009
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "width": 90,
+      "height": 22,
+      "mode": "engrave",
+      "depth": 1,
+      "maxLines": 3,
+      "default": "Headphones"
+    }
+  ]
+}

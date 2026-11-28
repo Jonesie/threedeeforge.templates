@@ -15,7 +15,7 @@ export interface Zone {
   /** Bend the content around a cylinder of this radius (axis parallel to `up`). */
   wrap?: { radius: number }
 }
-export interface PartMeta { id: string; label: string; colour?: number }
+export interface PartMeta { id: string; label: string; colour?: number; /** The user gets a checkbox to switch this part on or off. */ optional?: boolean; /** With `optional`: false starts it switched off. */ enabled?: boolean }
 export interface Tpl {
   id: string; name: string; tags: string[]; zones: Zone[]
   /** Single solid, or one solid per part (keyed by PartMeta.id). Parts must not overlap. */

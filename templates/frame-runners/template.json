@@ -1,0 +1,99 @@
+{
+  "id": "frame-runners",
+  "name": "Picture Frame Runners",
+  "units": "mm",
+  "tags": [
+    "frame",
+    "picture",
+    "kit",
+    "runner",
+    "modular"
+  ],
+  "author": "Jonesie",
+  "parts": [
+    {
+      "id": "corner",
+      "label": "Corner (square)",
+      "colour": 0,
+      "optional": true,
+      "mesh": "corner.glb"
+    },
+    {
+      "id": "cornerRound",
+      "label": "Corner (rounded)",
+      "colour": 0,
+      "optional": true,
+      "mesh": "cornerRound.glb"
+    },
+    {
+      "id": "runner",
+      "label": "Runner",
+      "colour": 0,
+      "mesh": "runner.glb"
+    },
+    {
+      "id": "button",
+      "label": "Turn button",
+      "colour": 1,
+      "mesh": "button.glb"
+    }
+  ],
+  "colours": [
+    "#c9a227",
+    "#1a1a1a"
+  ],
+  "notes": "Build a picture frame of any size from very plain parts: square corner blocks, straight runners and T-shaped tongues that slide into slots in the runners. Scale a runner on X only to change its length, or on Y to make it thicker. Give the runners a repeating adornment or leave them plain.",
+  "printInstructions": "Print everything flat as placed, no supports.\n\n**Parts to print for one frame**\n- **Corner (square)**: 4 of these (square blocks, with a T-shaped sliding tongue on each of two neighbouring edges). The top has two levels: the two outer edges are 2 mm higher, matching the runners.\n- **Corner (rounded)**: the same block with a 4 mm radius on the outside corner, for a softer look. Print four of these instead of the square ones (untick whichever corner style you do not want).\n- **Runner**: 4 of these (2 for the top and bottom, 2 for the sides), each with a T-slot in both ends and a rebate (a 3 mm wide, 6 mm deep notch under a 2 mm front lip) along the inner edge, open at the back.\n- **Turn button**: about 2 per runner (8 or more). A small plate with a screw hole, near one end.\n\n**Sizing**\n- The runner is 120 mm long and 20 mm wide. Scale a runner on **X only** to set its length (the opening is the runner length plus any gap), and scale it on **Y only** to make a wider or narrower moulding. Scale the corner on Y to match (so the corner and runners have the same width). Print the top and bottom runners at one length and the sides at another.\n- The joint is a sliding T: a corner tongue has a narrow neck and a wider head, and the matching slot in the runner end is open top and bottom, so the pieces slide together vertically and the head stops them pulling apart. The corner tongue is 7.5 mm long; the runner slot is 30 mm deep.\n- Scaling a runner on X scales its slot too. The slot's narrow mouth is short and its wide chamber long, so the tongue still fits from about **30% to 170%** of the length (a 36 mm to 204 mm runner). Outside that range the head will not clear the mouth or the chamber will not be deep enough.\n- The tongue is 7 mm wide at the head and the slot 7.4 mm, so scale the corner on Y by the same amount as the runner and the tongue still fits.\n- Leave the Z thickness alone: the grooves are cut to suit it.\n\n**Adornment**\n- The runner has an adornment that repeats five times along its length. Pick a symbol for a pattern, or leave it empty for a plain runner. It sits on the lower level, tight against the step, and is raised 2 mm so its top is level with the outside edge. Scaling the runner stretches the pattern with it.\n\n**Holding the picture**\n- The stack goes in from the back, front to back: glass, picture, backing board. It rests against the front lip, which holds the glass, and fits the rebate, which is 6 mm deep and takes the stack's outer 3 mm round the edge (the corner blocks have a matching notch). The stack can be up to 6 mm thick in all; if yours is thicker, scale the runner and corner Z up a little.\n- Fix a turn button to the back face of the runner with a small screw (a no. 4 or 3 mm wood screw, about 8 mm long; pilot-drill 2 mm). Put the screw 4 mm back from the edge of the rebate and keep the short end of the button towards the runner's outer edge. Turned across the rebate, the long arm overlaps the backing by about 7 mm and holds it; turned along the runner, it clears the rebate so the backing can come out. Use two per side, anywhere along the runner. Nothing in the runner depends on its scale, so this works at any length or width.\n- If your stack is thinner than 6 mm, pack it out behind the backing with card so the back of the backing is level with the back of the runner and the buttons clamp it.\n\n**Assembly**\n1. Hold a corner beside the end of a runner, with the corner's tongue head just above (or below) the slot opening in the runner's face, then slide the corner along the thickness (up or down) until the two are flush. The slot is 0.2 mm wider than the tongue each side, so dry-fit first. The head locks behind the narrow mouth, so the pieces cannot pull apart sideways.\n2. Add a drop of glue (cyanoacrylate or plastic cement) to the tongue before sliding together, or leave it dry to take the frame apart later.\n3. Tongues and slots are straight through the thickness, so they print flat without supports.",
+  "zones": [
+    {
+      "id": "pattern",
+      "label": "Adornment (repeats along the runner)",
+      "kind": "symbol",
+      "part": "runner",
+      "colour": 1,
+      "origin": [
+        -26,
+        2,
+        8
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "width": 12,
+      "height": 12,
+      "mode": "emboss",
+      "depth": 2,
+      "maxLines": 1,
+      "default": "",
+      "repeat": [
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          36,
+          0,
+          0
+        ],
+        [
+          54,
+          0,
+          0
+        ],
+        [
+          72,
+          0,
+          0
+        ]
+      ]
+    }
+  ]
+}
