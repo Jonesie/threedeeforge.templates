@@ -4,11 +4,11 @@ import { roundedRect } from '../lib/geom.mts'
 
 /**
  * The phone stand's three pieces: a flat base with slots, a tall back upright
- * leaning 25°, and a short front lip. Each has tabs that pass through the base
+ * leaning 20°, and a short front lip. Each has tabs that pass through the base
  * slots. The upright and lip are built in place, then laid flat beside the
  * base, face up, for printing.
  */
-const PS_BASE_T = 4, PS_LEAN = 25, PS_UP_T = 6, PS_LIP_Y = [-40, -32], PS_CLEAR = 0.15
+const PS_BASE_T = 4, PS_LEAN = 20, PS_UP_T = 6, PS_LIP_Y = [-40, -32], PS_CLEAR = 0.15
 const PS_UP_TABS: [number, number][] = [[-24, -10], [10, 24]] // upright tab x ranges
 const PS_LIP_TABS: [number, number][] = [[-31, -15], [15, 31]] // tab x range of the left and right lip pieces
 /** `classic` is the plain stand; `grave` has a domed headstone, a shorter base with a rim, and no knurling or grooves. */
@@ -51,21 +51,23 @@ function phoneStandPartsBuild(variant: PsVariant) {
   )
 
   // Lay flat, face up. Front faces (normal -Y) go to +Z via rotate(-90,0,0).
-  const lay = (m: M, x: number) => {
+  const lay = (m: M, x: number, yMin: number) => {
     const r = m.rotate(-90, 0, 0)
     const bb = r.boundingBox()
-    return { solid: r.translate(x - (bb.min[0] + bb.max[0]) / 2, -52 - bb.min[1], -bb.min[2]), dy: -52 - bb.min[1], h: bb.max[2] - bb.min[2] }
+    return { solid: r.translate(x - (bb.min[0] + bb.max[0]) / 2, yMin - bb.min[1], -bb.min[2]), dy: yMin - bb.min[1], h: bb.max[2] - bb.min[2] }
   }
-  const up = lay(upright.translate(0, -24, -2.6).rotate(PS_LEAN, 0, 0), 85)
-  const LIP_L_X = 150, LIP_R_X = 180
-  const lpL = lay(lipPiece(-1), LIP_L_X)
-  const lpR = lay(lipPiece(1), LIP_R_X)
+  // Print layout, packed to fit a 180 mm plate centred on the origin: base on the left, the upright and
+  // the two lip blocks on the right (the lip blocks above the upright).
+  const BASE_X = -42, UP_X = 42, UP_YMIN = -50, LIP_L_X = 28, LIP_R_X = 62, LIP_YMIN = 42
+  const up = lay(upright.translate(0, -24, -2.6).rotate(PS_LEAN, 0, 0), UP_X, UP_YMIN)
+  const lpL = lay(lipPiece(-1), LIP_L_X, LIP_YMIN)
+  const lpR = lay(lipPiece(1), LIP_R_X, LIP_YMIN)
   const lp = lpL
 
-  // Decoration, in the flat frame (x + 85, v + dy). A 2 mm groove 1 mm deep
+  // Decoration, in the flat frame (x + UP_X, v + dy). A 2 mm groove 1 mm deep
   // round both faces, just outside the text area, and a cross-hatch knurl
   // (see knurl below) on the outer edge wall of all three pieces.
-  const ux = 85, uy = up.dy
+  const ux = UP_X, uy = up.dy
   const at = (c: typeof profile) => c.translate(ux, uy)
   // The groove has no bottom run: its two side runs go straight down and
   // out of the bottom edge, where they meet the groove in the base top.
@@ -78,29 +80,37 @@ function phoneStandPartsBuild(variant: PsVariant) {
     ),
   ))
   const grooves = Manifold.extrude(groove2d, 1.5).translate(0, 0, PS_UP_T - 1) // front face only
-  // Cross-hatch knurl on a piece's outer edge wall: two sets of diagonal
-  // 0.7 mm cuts, 0.7 mm deep, only on walls above minY (clear of the tabs).
-  const hatchPlane = (n: [number, number, number], c: number) => {
+  // Cross-hatch knurl on a piece's outer edge wall: diagonal grooves with slanted sides (cut by planes tilted
+  // both ways from the wall, so each groove is a V and shows up in any viewer), 0.7 mm deep. Walls below the
+  // shoulder (the tabs) stay smooth.
+  const KN_THICK = 0.55, KN_PITCH = 2.9
+  // A thin plane with unit-normal offset c, centred on the point of it nearest `centre` and just big enough to cover the piece.
+  const hatchPlane = (n: [number, number, number], c: number, centre: number[], size: number) => {
     const l = Math.hypot(...n), nn = n.map((k) => k / l)
     let u = [nn[1], -nn[0], 0]; const ul = Math.hypot(u[0], u[1]); u = u.map((k) => k / ul)
     const v = [nn[1] * u[2] - nn[2] * u[1], nn[2] * u[0] - nn[0] * u[2], nn[0] * u[1] - nn[1] * u[0]]
-    const t = nn.map((k) => k * c)
-    return Manifold.cube([1000, 1000, 0.7], true).transform([u[0], u[1], u[2], 0, v[0], v[1], v[2], 0, nn[0], nn[1], nn[2], 0, t[0], t[1], t[2], 1])
+    const d = nn[0] * centre[0] + nn[1] * centre[1] + nn[2] * centre[2]
+    const t = nn.map((k, i) => k * c + (centre[i] - k * d))
+    return Manifold.cube([size, size, KN_THICK], true).transform([u[0], u[1], u[2], 0, v[0], v[1], v[2], 0, nn[0], nn[1], nn[2], 0, t[0], t[1], t[2], 1])
   }
-  const knurl = (solid: M, outline: typeof profile, minY: number) => {
+  const knurl = (solid: M, outline: typeof profile) => {
     const bb = solid.boundingBox()
+    // Knurl from the bottom of the shoulder up (a slab down the far left edge, where there are no tabs).
+    const minY = solid.intersect(Manifold.cube([1, 1000, 100]).translate(bb.min[0], -500, -50)).boundingBox().min[1] + 0.2
     const skin = Manifold.extrude(outline.subtract(outline.offset(-0.7, 'Round', 2, 32)), bb.max[2] - bb.min[2] + 2).translate(0, 0, bb.min[2] - 1)
-      .intersect(Manifold.cube([400, 400, 40]).translate(-200, minY, -20))
+      .intersect(Manifold.cube([1000, 1000, 100]).translate(-500, minY, -50))
     const hatch: M[] = []
-    for (const n of [[1, 1, 1], [1, 1, -1]] as [number, number, number][]) {
+    const centre = [0, 1, 2].map((i) => (bb.min[i] + bb.max[i]) / 2)
+    const size = Math.hypot(bb.max[0] - bb.min[0], bb.max[1] - bb.min[1], bb.max[2] - bb.min[2]) + 4
+    for (const n of [[1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1]] as [number, number, number][]) {
       const l = Math.hypot(...n)
       const dots = [bb.min, bb.max].flatMap((lo) => [bb.min, bb.max].flatMap((mid) => [bb.min, bb.max].map((hi) => n[0] * lo[0] + n[1] * mid[1] + n[2] * hi[2])))
-      for (let c = Math.floor(Math.min(...dots) / l / 2.8) * 2.8 - 2.8; c < Math.max(...dots) / l + 2.8; c += 2.8) hatch.push(hatchPlane(n, c))
+      for (let c = Math.floor(Math.min(...dots) / l / KN_PITCH) * KN_PITCH - KN_PITCH; c < Math.max(...dots) / l + KN_PITCH; c += KN_PITCH) hatch.push(hatchPlane(n, c, centre, size))
     }
     return solid.subtract(skin.intersect(Manifold.union(hatch)))
   }
   const upGrooved = variant.groove ? up.solid.subtract(grooves) : up.solid
-  const upFlat = variant.knurl ? knurl(upGrooved, at(profile), uy + 8) : upGrooved
+  const upFlat = variant.knurl ? knurl(upGrooved, at(profile)) : upGrooved
 
   // Matching 2 mm groove in the base top: up each side from behind the lip and
   // across the back, lined up with the upright's side runs.
@@ -121,8 +131,8 @@ function phoneStandPartsBuild(variant: PsVariant) {
   const baseBody = (variant.groove ? baseSolid.subtract(Manifold.extrude(baseGroove, 1.5).translate(0, 0, PS_BASE_T - 1)) : baseSolid)
     .subtract(lipTab(PS_CLEAR))
     .subtract(upTabs(PS_CLEAR).intersect(box(-1, 5)))
-  const baseKnurled = variant.knurl ? knurl(baseBody, baseOutline, -100) : baseBody
-  const knurlLip = (m: M, x: number) => variant.knurl ? knurl(m, pieceFace.translate(x, lp.dy), -52 + 4.5) : m
+  const baseKnurled = variant.knurl ? knurl(baseBody, baseOutline) : baseBody
+  const knurlLip = (m: M, x: number) => variant.knurl ? knurl(m, pieceFace.translate(x, lp.dy)) : m
   // With a rim, the base is split into a rim and a flush interior (grass) so each can take its own colour.
   const grassCut = variant.rim ? Manifold.extrude(baseOutline.offset(-variant.rim, 'Round', 2, 32), 20).translate(0, 0, -5) : undefined
   let grass = grassCut ? baseKnurled.intersect(grassCut) : undefined
@@ -143,7 +153,7 @@ function phoneStandPartsBuild(variant: PsVariant) {
     grass = Manifold.union([grass, dome.intersect(grassCut!), Manifold.union(blades).intersect(grassCut!)])
   }
   const rimmed = grassCut ? baseKnurled.subtract(grassCut) : baseKnurled
-  return { base: rimmed, grass, upright: upFlat, lipL: knurlLip(lpL.solid, LIP_L_X), lipR: knurlLip(lpR.solid, LIP_R_X), upH: up.h, lipH: lp.h, upDy: up.dy, lipDy: lp.dy, upX: 85, lipLX: LIP_L_X, lipRX: LIP_R_X }
+  return { base: rimmed.translate(BASE_X, 0, 0), grass: grass?.translate(BASE_X, 0, 0), upright: upFlat, lipL: knurlLip(lpL.solid, LIP_L_X), lipR: knurlLip(lpR.solid, LIP_R_X), upH: up.h, lipH: lp.h, upDy: up.dy, lipDy: lp.dy, upX: UP_X, lipLX: LIP_L_X, lipRX: LIP_R_X }
 }
 
 export const templates: Tpl[] = [
@@ -151,13 +161,12 @@ export const templates: Tpl[] = [
     id: 'phone-stand',
     name: 'Phone Stand',
     tags: ['desk', 'phone', 'gift'],
-    notes: 'A desk stand for a phone, with a name on the base, text on the front of the upright and an adornment at each side, and a gap between the two lip blocks for the charging plug.',
-    printInstructions: 'Four flat prints, no supports, all as placed.\n\n**Printing**\n- Print the base, the tall back upright and the two front lip blocks flat on the bed, no supports.\n- Each lip block lies on its back with its adornment face up, so they print without supports.\n- The upright lies with its front text face up and its plain back on the bed.\n\n**Assembly**\n- Push the tabs on the upright and the two lip blocks down through the slots in the base. The upright leans back 25°. The gap between the lip blocks is where the charging plug goes in, so there is no cable to thread.\n- They are a friction fit and come apart again; add a dot of glue if you want it permanent.',
+    notes: 'A desk stand for a phone, with text on the front of the upright and an adornment at each side, and a gap between the two lip blocks for the charging plug.',
+    printInstructions: 'Four flat prints, no supports, all as placed.\n\n**Printing**\n- Print the base, the tall back upright and the two front lip blocks flat on the bed, no supports.\n- Each lip block lies on its back with its adornment face up, so they print without supports.\n- The upright lies with its front text face up and its plain back on the bed.\n\n**Assembly**\n- Push the tabs on the upright and the two lip blocks down through the slots in the base. The upright leans back 20°. The gap between the lip blocks is where the charging plug goes in, so there is no cable to thread.\n- They are a friction fit and come apart again; add a dot of glue if you want it permanent.',
     colours: ['#2c3e50', '#f4f4f0', '#c0392b'],
     // Desk stand in three flat prints: a base with slots, a tall back upright
-    // leaning 25° and a front lip in two separate blocks, all with tabs that pass through the
-    // base slots so they come apart. Front is -Y. Name on the base strip in
-    // front of the lip; adornments on the lip's front face, either side of
+    // leaning 20° and a front lip in two separate blocks, all with tabs that pass through the
+    // base slots so they come apart. Front is -Y. Adornments on the lip's front face, either side of
     // the cable notch.
     parts: [
       { id: 'base', label: 'Base', colour: 0 },
@@ -173,8 +182,6 @@ export const templates: Tpl[] = [
       const P = phoneStandParts()
       const vc = 34 // text centre, up the upright
       return [
-      { id: 'name', label: 'Name', part: 'base', colour: 1, origin: [0, -46, 4], normal: [0, 0, 1], up: [0, 1, 0],
-        width: 60, height: 9, mode: 'engrave', depth: 1, maxLines: 1, default: 'Peter' },
       { id: 'front', label: 'Front of upright', part: 'upright', colour: 1, origin: [P.upX, vc + P.upDy, P.upH], normal: [0, 0, 1], up: [0, 1, 0],
         width: 58, height: 40, mode: 'engrave', depth: 1, maxLines: 3, default: "I'm out" },
       { id: 'left', label: 'Left adornment', kind: 'symbol', part: 'lipL', colour: 2, origin: [P.lipLX, 11 + P.lipDy, P.lipH], normal: [0, 0, 1], up: [0, 1, 0],
@@ -189,7 +196,7 @@ export const templates: Tpl[] = [
     name: 'Halloween Grave Phone Stand',
     tags: ['halloween', 'desk', 'phone', 'gift'],
     notes: 'A phone stand shaped like a grave: a rounded headstone with an epitaph engraved on the front, two low footstone blocks with a flower on each, a gap between them for the charging plug, and a mound-edged base with a cement border round a domed, grassy middle.',
-    printInstructions: 'Four flat prints, no supports, all as placed.\n\n**Printing**\n- Print the base, the headstone (upright) and the two footstone blocks (front lip) flat on the bed, no supports.\n- The headstone lies with its engraved epitaph face up. The flowers on the footstones are raised 1 mm and face up, so they need no supports either.\n\n**Colours**\n- The base is a grey cement border round a green grass interior (two parts), the interior is a low dome covered in small blades of grass, and the headstone and footstone are grey. Swap to black for the engraved epitaph and white for the flowers (AMS/MMU 3MF, or a manual filament change at the top layers).\n\n**Assembly**\n- Push the tabs on the headstone and the two footstones down through the slots in the base. The headstone leans back 25°. The gap between the footstones is where the charging plug goes in, so there is no cable to thread.\n- They are a friction fit and come apart again; add a dot of glue if you want it permanent.',
+    printInstructions: 'Four flat prints, no supports, all as placed.\n\n**Printing**\n- Print the base, the headstone (upright) and the two footstone blocks (front lip) flat on the bed, no supports.\n- The headstone lies with its engraved epitaph face up. The flowers on the footstones are raised 1 mm and face up, so they need no supports either.\n\n**Colours**\n- The base is a grey cement border round a green grass interior (two parts), the interior is a low dome covered in small blades of grass, and the headstone and footstone are grey. Swap to black for the engraved epitaph and white for the flowers (AMS/MMU 3MF, or a manual filament change at the top layers).\n\n**Assembly**\n- Push the tabs on the headstone and the two footstones down through the slots in the base. The headstone leans back 20°. The gap between the footstones is where the charging plug goes in, so there is no cable to thread.\n- They are a friction fit and come apart again; add a dot of glue if you want it permanent.',
     published: false,
     colours: ['#8b8f98', '#1a1a1a', '#f4f4f0', '#4a7c3a'],
     // Same construction as the phone stand, via the 'grave' variant: domed

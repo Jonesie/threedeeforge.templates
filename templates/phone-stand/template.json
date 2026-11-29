@@ -39,45 +39,18 @@
     "#f4f4f0",
     "#c0392b"
   ],
-  "notes": "A desk stand for a phone, with a name on the base, text on the front of the upright and an adornment at each side, and a gap between the two lip blocks for the charging plug.",
-  "printInstructions": "Four flat prints, no supports, all as placed.\n\n**Printing**\n- Print the base, the tall back upright and the two front lip blocks flat on the bed, no supports.\n- Each lip block lies on its back with its adornment face up, so they print without supports.\n- The upright lies with its front text face up and its plain back on the bed.\n\n**Assembly**\n- Push the tabs on the upright and the two lip blocks down through the slots in the base. The upright leans back 25°. The gap between the lip blocks is where the charging plug goes in, so there is no cable to thread.\n- They are a friction fit and come apart again; add a dot of glue if you want it permanent.",
+  "notes": "A desk stand for a phone, with text on the front of the upright and an adornment at each side, and a gap between the two lip blocks for the charging plug.",
+  "printInstructions": "Four flat prints, no supports, all as placed.\n\n**Printing**\n- Print the base, the tall back upright and the two front lip blocks flat on the bed, no supports.\n- Each lip block lies on its back with its adornment face up, so they print without supports.\n- The upright lies with its front text face up and its plain back on the bed.\n\n**Assembly**\n- Push the tabs on the upright and the two lip blocks down through the slots in the base. The upright leans back 20°. The gap between the lip blocks is where the charging plug goes in, so there is no cable to thread.\n- They are a friction fit and come apart again; add a dot of glue if you want it permanent.",
   "zones": [
-    {
-      "id": "name",
-      "label": "Name",
-      "part": "base",
-      "colour": 1,
-      "origin": [
-        0,
-        -46,
-        4
-      ],
-      "normal": [
-        0,
-        0,
-        1
-      ],
-      "up": [
-        0,
-        1,
-        0
-      ],
-      "width": 60,
-      "height": 9,
-      "mode": "engrave",
-      "depth": 1,
-      "maxLines": 1,
-      "default": "Peter"
-    },
     {
       "id": "front",
       "label": "Front of upright",
       "part": "upright",
       "colour": 1,
       "origin": [
-        85,
-        -15.351892994490022,
-        6.000000000000007
+        42,
+        -13.445973346057812,
+        6.000000000000011
       ],
       "normal": [
         0,
@@ -103,8 +76,8 @@
       "part": "lipL",
       "colour": 2,
       "origin": [
-        150,
-        -41.2,
+        28,
+        52.8,
         8
       ],
       "normal": [
@@ -131,8 +104,8 @@
       "part": "lipR",
       "colour": 2,
       "origin": [
-        180,
-        -41.2,
+        62,
+        52.8,
         8
       ],
       "normal": [
