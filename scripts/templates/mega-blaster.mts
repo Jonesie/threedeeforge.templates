@@ -1,5 +1,6 @@
 import { Manifold, CrossSection } from '../lib/manifold.mts'
-import type { Zone, Tpl, XY } from '../lib/types.mts'
+import type { Zone, Tpl, XY, Vec3 } from '../lib/types.mts'
+import { grainCutter, wallGrid, type Log } from '../lib/woodgrain.mts'
 
 /**
  * Passive horn speaker (no electronics): a phone stands in a slot over a sound hole, and the
@@ -36,43 +37,40 @@ function hornSpeakerBuild(variant: HsVariant) {
   const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) =>
     Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate(x0, y0, z0)
   const grain = variant === 'grain'
-  const GD = 0.3 // groove depth
-  let seed = 7
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  // Wood grain (Mega Blaster 2): one imaginary log runs along the horn, following its curve, with the
+  // pith just under the lid and tilted, so the lid shows flat-sawn cathedral arches and the walls long
+  // bending lines. Positions are in "log" coordinates: s along the horn's centre line, n across it, z up.
+  const L = R * Th, top = floor + H + 3
+  const log: Log = { spacing: 2.6, depth: 0.45, pith: (s) => [4 * Math.sin(s / 50), top - 4 - 0.1 * Math.abs(s - 110)] }
+  const toLog = ([x, y, z]: Vec3): Vec3 =>
+    x < 0 ? [x, y, z] : [R * Math.atan2(x, R - y), R - Math.hypot(x, y - R), z]
+  // Grain round the outside of the walls, shared by the tray and the edge of the lid so it runs on up.
+  const wallCut = grain ? (() => {
+    const { P, N } = wallGrid(outer.toPolygons()[0] as [number, number][], 1.2, -1, top + 1, 0.4)
+    return grainCutter(log, P, N, toLog, true)
+  })() : undefined
 
   let tray = Manifold.extrude(outer, floor + H)
     .subtract(Manifold.extrude(inner, H + 1).translate(0, 0, floor))
-  // Horizontal grooves round the outside of the walls (not on the straight throat, where the name goes).
-  // The same heights are used on the bell so the lines run on from one to the other.
-  const bandZ: [number, number][] = []
-  if (grain) for (let i = 0; i < 8; i++) bandZ.push([6 + (21 * (i + rnd() * 0.7)) / 8, 0.5 + rnd() * 0.4])
-  const bands = (x0: number) => Manifold.union(bandZ.map(([z, t]) => box(x0, x0 + 500, -250, 250, z, z + t)))
-  if (grain)
-    tray = tray.subtract(bands(0).intersect(Manifold.extrude(outer, floor + H).subtract(Manifold.extrude(outer.offset(-GD, 'Round', 2, 24), floor + H))))
+  if (wallCut) tray = tray.subtract(wallCut)
   tray = tray.subtract(cut)
 
   // Lid: roof plate plus the dock block over the throat. The phone rests on a ledge in the slot,
   // and a sound hole through the ledge and roof opens into the throat below.
   let plate = Manifold.extrude(outer, 3).subtract(cut)
   if (grain) {
-    // Grain along the horn: long thin grooves following the curve, wandering a little, at random
-    // fractions of the width. Cut into the plate before the dock block is added, from the arc onwards.
-    const L = R * Th, ribbons: CrossSection[] = []
-    for (let j = 0; j < 11; j++) {
-      const u = -0.85 + (1.7 * j) / 10 + (rnd() - 0.5) * 0.12
-      const gw = 0.5 + rnd() * 0.4, ph = rnd() * 6.28
-      const s0 = L * rnd() * 0.3, s1 = L * (0.65 + 0.35 * rnd())
-      const a: XY[] = [], b: XY[] = []
-      for (let i = 0; i <= 60; i++) {
-        const s = s0 + ((s1 - s0) * i) / 60, th = s / R, w = w0 * Math.exp(k * s)
-        const e = (u * w) / 2 + 1.2 * Math.sin(s * 0.05 + ph) * Math.min(1, w / 30)
-        const c: XY = [R * Math.sin(th), R * (1 - Math.cos(th))], n: XY = [-Math.sin(th), Math.cos(th)]
-        a.push([c[0] + n[0] * (e - gw / 2), c[1] + n[1] * (e - gw / 2)])
-        b.push([c[0] + n[0] * (e + gw / 2), c[1] + n[1] * (e + gw / 2)])
-      }
-      ribbons.push(CrossSection.ofPolygons([[...a, ...b.reverse()]]))
+    // Top of the lid: a grid that follows the horn (1 mm along it, finer across) so the rings stay smooth.
+    // The plate is built 31 mm below where it sits on the tray, so the log is shifted to match.
+    const P: Vec3[][] = [], Nm: Vec3[][] = [], J = 180
+    for (let s = -throat - wall - 1; s <= L + 3; s += 1) {
+      const th = Math.max(0, s) / R, w = s < 0 ? w0 : w0 * Math.exp(k * s), half = w / 2 + wall + 1
+      const c: XY = s < 0 ? [s, 0] : [R * Math.sin(th), R * (1 - Math.cos(th))], n: XY = [-Math.sin(th), Math.cos(th)]
+      P.push(Array.from({ length: J + 1 }, (_, j) => { const e = half * (2 * j / J - 1); return [c[0] + n[0] * e, c[1] + n[1] * e, 3] as Vec3 }))
+      Nm.push(Array.from({ length: J + 1 }, () => [0, 0, 1] as Vec3))
     }
-    plate = plate.subtract(Manifold.extrude(CrossSection.union(ribbons), 1).translate(0, 0, 3 - GD))
+    const lift = floor + H
+    plate = plate.subtract(grainCutter(log, P, Nm, ([x, y, z]) => toLog([x, y, z + lift])))
+      .subtract(wallCut!.translate(0, 0, -lift))
   }
   // The lid is a flat roof plate with a ridge on its underside that drops into the channel, 0.3 mm clear of
   // the walls, so it locates itself and gives the glue a wide joint. The ridge stops 2.2 mm short of the
@@ -92,7 +90,7 @@ function hornSpeakerBuild(variant: HsVariant) {
   const dock = dockSolid.translate(lid.boundingBox().max[0] + 15 + 85, tb.min[1] + 11, 0)
   const db = dock.boundingBox()
 
-  let bell: M | undefined
+  let bell: ReturnType<typeof Manifold.cube> | undefined
   if (grain) {
     // Bell: a straight frustum off the end of the horn that flares in width (to 120) and in height (the
     // roof rises from 31 to 63 over the floor), 3 mm walls, open at both ends. Built along +x from the mouth
@@ -105,13 +103,22 @@ function hornSpeakerBuild(variant: HsVariant) {
       Manifold.hull([slab(x0, iw(x0) + dw, dz0, it(x0) + dtop), slab(x1, iw(x1) + dw, dz0, it(x1) + dtop)])
     const outerBell = frustum(0, Lb, 2 * wall, wall, 0)
     let shell = outerBell.subtract(frustum(-2, Lb + 2, 0, 0, floor))
-    // Grain: lengthwise grooves on the roof and horizontal ones on the sides, in the outer skin only.
-    const skin = outerBell.subtract(frustum(-2, Lb + 2, 2 * wall - 2 * GD, wall - GD, -1))
-    const strips = Manifold.union(Array.from({ length: 9 }, (_, i) => {
-      const yc = -26 + (52 * (i + rnd() * 0.6)) / 9, gw = 0.5 + rnd() * 0.4
-      return box(-1, Lb + 1, yc - gw / 2, yc + gw / 2, 0, 200)
+    // Grain on the roof and both sides, carrying on from the horn: the bell's x is the log's s past the mouth.
+    const bellLog = ([x, y, z]: Vec3): Vec3 => [L + x, y, z]
+    // Fine along x too: the roof climbs, so the rings cross it rather than run along it.
+    const xs = Array.from({ length: (Lb + 2) / 0.4 + 1 }, (_, i) => i * 0.4 - 1)
+    const roofZ = (x: number) => it(x) + wall, sideY = (x: number) => iw(x) / 2 + wall
+    const rn = Math.hypot((hm - H) / Lb, 1), roofN: Vec3 = [-(hm - H) / Lb / rn, 0, 1 / rn]
+    const roofP = xs.map((x) => Array.from({ length: 351 }, (_, j) => {
+      const y = (sideY(x) + 1) * (2 * j / 350 - 1)
+      return [x, y, roofZ(x)] as Vec3
     }))
-    shell = shell.subtract(strips.intersect(skin)).subtract(bands(-1).intersect(box(-1, Lb + 1, -200, -30, 0, 200).add(box(-1, Lb + 1, 30, 200, 0, 200))).intersect(skin))
+    shell = shell.subtract(grainCutter(log, roofP, roofP.map((r) => r.map(() => roofN)), bellLog))
+    for (const sg of [1, -1]) {
+      const sl = (wm - w1) / (2 * Lb), ln = Math.hypot(sl, 1), sideN: Vec3 = [-sl / ln, sg / ln, 0]
+      const sideP = xs.map((x) => Array.from({ length: 181 }, (_, j) => [x, sg * sideY(x), -1 + (roofZ(x) + 2) * j / 180] as Vec3))
+      shell = shell.subtract(grainCutter(log, sideP, sideP.map((r) => r.map(() => sideN)), bellLog))
+    }
     const standing = shell.rotate(0, 90, 0).translate(0, 0, Lb)
     const sb = standing.boundingBox()
     bell = standing.translate(db.max[0] + 15 - sb.min[0], 0, 0)
@@ -150,8 +157,8 @@ export const templates: Tpl[] = [
     name: 'Mega Blaster 2',
     tags: ['desk', 'phone', 'speaker', 'acoustic', 'gift', 'wood'],
     published: false,
-    notes: 'Mega Blaster 1 with a wood-grain finish and a proper bell: a passive phone speaker with no electronics, where the phone stands in a slot over a sound hole and the sound runs down a curved horn into a bell that flares wider and taller to an open mouth. Shallow grain grooves follow the horn along the top, and run round the sides. A name is raised on the front of the phone dock.',
-    printInstructions: 'Four prints, no supports. The tray needs a bed of about 230 × 220 mm; the bell stands on its mouth and is about 80 mm tall.\n\n**Printing**\n- The tray prints open side up, with its floor on the bed. Use 3 or more perimeters so the walls are stiff and airtight; a rattling wall dulls the sound.\n- The lid is a flat plate with a ridge on its underside. It prints upside down, flat on the bed with the ridge pointing up, so the grained top face takes the bed finish; use a smooth sheet for a glossy grain.\n- The phone dock prints standing as placed. The slot is open at the top, and the small sound hole bridges without supports.\n- The bell stands on its wide mouth, with the small end up. Its walls lean in by about 20°, so it needs no supports.\n- The grain is 0.3 mm deep and about 0.5 mm wide. Use a 0.4 mm nozzle and 0.12 to 0.2 mm layers to keep it crisp, or a slightly darker or glossy filament so it shows. Silk wood-effect filament looks best.\n\n**Assembly**\n- Put a bead of glue or silicone along the top of the tray walls and press the lid on, ridge down. The ridge drops inside the channel and holds the lid in place while the glue sets, and the joint is airtight.\n- Glue the dock onto the lid over the sound hole, with the slot centred on the hole.\n- Glue the bell onto the end of the tray and lid, small end to the horn, with the floor and sides lined up flush. Leave the wide mouth open.\n- Stand your phone in the slot with its speaker (usually the bottom edge, on the right) over the sound hole, and turn the mouth towards the room. Phones with the speaker on the back or side work less well.',
+    notes: 'Mega Blaster 1 with a wood-grain finish and a proper bell: a passive phone speaker with no electronics, where the phone stands in a slot over a sound hole and the sound runs down a curved horn into a bell that flares wider and taller to an open mouth. Real-looking wood grain is cut into the outside, as if the speaker were carved from one log that follows the horn: arched flat-sawn figure across the lid, and long bending lines round the walls and bell. A name is raised on the front of the phone dock.',
+    printInstructions: 'Four prints, no supports. The tray needs a bed of about 230 × 220 mm; the bell stands on its mouth and is about 80 mm tall.\n\n**Printing**\n- The tray prints open side up, with its floor on the bed. Use 3 or more perimeters so the walls are stiff and airtight; a rattling wall dulls the sound.\n- The lid is a flat plate with a ridge on its underside. It prints upside down, flat on the bed with the ridge pointing up, so the grained top face takes the bed finish; use a smooth sheet for a glossy grain.\n- The phone dock prints standing as placed. The slot is open at the top, and the small sound hole bridges without supports.\n- The bell stands on its wide mouth, with the small end up. Its walls lean in by about 20°, so it needs no supports.\n- The grain is cut as growth rings up to 0.45 mm deep, each with a sharp edge. Use 0.12 mm layers or finer to keep it crisp; wood-fill or silk wood-effect filament looks best.\n- To bring the grain out, brush a dark wood stain or thinned dark paint over the outside and wipe the surface straight away, so the dark stays in the grain.\n\n**Assembly**\n- Put a bead of glue or silicone along the top of the tray walls and press the lid on, ridge down. The ridge drops inside the channel and holds the lid in place while the glue sets, and the joint is airtight.\n- Glue the dock onto the lid over the sound hole, with the slot centred on the hole.\n- Glue the bell onto the end of the tray and lid, small end to the horn, with the floor and sides lined up flush. Leave the wide mouth open.\n- Stand your phone in the slot with its speaker (usually the bottom edge, on the right) over the sound hole, and turn the mouth towards the room. Phones with the speaker on the back or side work less well.',
     colours: ['#b5835a', '#2c1a0e'],
     parts: [
       { id: 'horn', label: 'Horn tray', colour: 0 },
