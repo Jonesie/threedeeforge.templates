@@ -5,7 +5,7 @@ export type Vec3 = [number, number, number]
 export interface Zone {
   id: string; label: string; kind?: 'text' | 'richtext' | 'symbol' | 'qr' | 'image'; align?: 'left' | 'center' | 'right'; origin: Vec3; normal: Vec3; up: Vec3
   width: number; height: number; mode: 'emboss' | 'engrave'; depth: number
-  maxLines: number; default: string; font?: string; part?: string; colour?: number
+  maxLines: number; default: string; font?: string; part?: string; colour?: number; detached?: boolean
   /** qr only: palette index of the code and caption, and the thickness of that layer in mm. */
   fg?: number; layer?: number
   backing?: { offset: number; height: number }

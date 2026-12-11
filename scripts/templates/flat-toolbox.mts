@@ -7,8 +7,8 @@ export const templates: Tpl[] = [
     id: 'flat-toolbox',
     name: 'Flat Toolbox',
     tags: ['toolbox', 'tools', 'storage', 'workshop', 'tray'],
-    notes: 'The Toolbox without the handle: a plain, flat open tray with a long front compartment and three small ones behind it. The name and adornment are embossed on the front wall.',
-    printInstructions: '**Printing**\n- Print the box as placed, no supports.\n- PLA or PETG both work.\n\n**Text and colour**\n- The name and adornment are embossed 1 mm on the front wall and export as separate objects, so you can print them in a second colour and attach them to the wall later.',
+    notes: 'The Toolbox without the handle: a plain, flat open tray with a long front compartment and three small ones behind it. The name and adornment are separate flat pieces to glue on the front wall.',
+    printInstructions: '**Printing**\n- Print the box as placed, no supports.\n- PLA or PETG both work.\n\n**Text and colour**\n- The name and adornment are separate flat pieces, 1 mm thick, laid out in front of the box on the plate: print them in a second colour and glue them to the front wall afterwards.',
     parts: [
       { id: 'base', label: 'Box', colour: 0 },
     ],
@@ -29,11 +29,11 @@ export const templates: Tpl[] = [
       return { base }
     },
     zones: [
-      // Front wall, outside face (y = -60). Embossed 1 mm, in colour 1.
+      // Front wall, outside face (y = -60). Embossed 1 mm, in colour 1, and detached: built as loose pieces laid flat in front of the box.
       { id: 'line1', label: 'Name', part: 'base', colour: 1, origin: [-14, -60, 30], normal: [0, -1, 0], up: [0, 0, 1],
-        width: 140, height: 36, mode: 'emboss', depth: 1, maxLines: 1, default: 'TOOLS', font: 'Anton' },
+        width: 140, height: 36, mode: 'emboss', depth: 1, maxLines: 1, default: 'TOOLS', font: 'Anton', detached: true },
       { id: 'icon', label: 'Adornment', kind: 'symbol', part: 'base', colour: 1, origin: [72, -60, 30], normal: [0, -1, 0], up: [0, 0, 1],
-        width: 36, height: 36, mode: 'emboss', depth: 1, maxLines: 1, default: 'wrench' },
+        width: 36, height: 36, mode: 'emboss', depth: 1, maxLines: 1, default: 'wrench', detached: true },
     ],
   },
 ]
