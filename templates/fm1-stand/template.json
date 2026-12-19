@@ -1,0 +1,48 @@
+{
+  "id": "fm1-stand",
+  "name": "FM-1 Synth Stand",
+  "units": "mm",
+  "tags": [
+    "desk",
+    "music",
+    "synth",
+    "stand"
+  ],
+  "author": "Jonesie",
+  "mesh": "mesh.glb",
+  "colours": [
+    "#2c3e50",
+    "#f4f4f0"
+  ],
+  "notes": "A 35° desk stand for the M-VAVE FM-1 synth. The synth rests on its own rubber feet and a lip along the front stops it sliding off. The back edge is flush with the stand, so the USB-C and audio sockets stay clear. A name is engraved across the back.",
+  "printInstructions": "One print, no supports, standing on its end as placed. It is about 162 mm tall.\n\n**Printing**\n- Keep it on its end: every wall is then vertical and the cut-outs print cleanly. Leave supports OFF.\n- Add a brim, since it is tall for its footprint.\n- Use 3 or more perimeters so the lip is strong.\n\n**Fit**\n- Made for a body of 161.5 × 96.5 mm with rubber feet 3.5 mm high. Check yours against these sizes before printing.\n\n**Use**\n- Sit the synth on the deck with its front edge against the lip.",
+  "published": false,
+  "zones": [
+    {
+      "id": "name",
+      "label": "Name on the back",
+      "colour": 1,
+      "origin": [
+        -22.96865953143179,
+        43.59722219840499,
+        80.75
+      ],
+      "normal": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        -1,
+        0,
+        0
+      ],
+      "width": 140,
+      "height": 10,
+      "mode": "engrave",
+      "depth": 0.8,
+      "maxLines": 1,
+      "default": "FM-1"
+    }
+  ]
+}
